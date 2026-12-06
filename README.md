@@ -2,8 +2,10 @@
 
 Obsidian-inspired extension for [Tinycast](https://tinycast.app) and [Raycast](https://www.raycast.com) to search and open your **Preview++** workspaces, workspace groups (`Workspace >> Group`), and independent groups directly from your launcher.
 
-> [!NOTE]
-> **Compatibility & Testing Status:** This extension has been **tested on Tinycast** and **has not been tested on Raycast** yet. Standard `@raycast/api` TypeScript sources are provided in `src/`, though Raycast runtime behavior has not been verified. Publishing and full tested support for Raycast coming soon.
+## Choose Your Branch
+
+- **Tinycast (`tinycast` branch — you are here):** Includes the zero-dependency CommonJS bundles (`tinycast-dist/`), `scripts/build-tinycast.py`, and `./scripts/install-tinycast.sh`.
+- **Raycast (`main` branch):** Clean Raycast Store source (`src/` + `@raycast/utils` `useSQL` + Store metadata). Switch with `git checkout main` or install from the Raycast Store.
 
 ## Commands
 
