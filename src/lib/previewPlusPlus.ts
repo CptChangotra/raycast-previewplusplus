@@ -1,4 +1,12 @@
-import { Color, Icon, Toast, closeMainWindow, getPreferenceValues, open, showToast } from "@raycast/api";
+import {
+  Color,
+  Icon,
+  Toast,
+  closeMainWindow,
+  getPreferenceValues,
+  open,
+  showToast,
+} from "@raycast/api";
 import { execFile } from "child_process";
 import fs from "fs";
 import os from "os";
@@ -45,13 +53,26 @@ export interface ExtensionPreferences {
   defaultOpenMode?: "switch" | "newWindow";
 }
 
-const DB_PATH = path.join(os.homedir(), "Library", "Application Support", "PreviewPlusPlus", "preview_plusplus.sqlite");
+const DB_PATH = path.join(
+  os.homedir(),
+  "Library",
+  "Application Support",
+  "PreviewPlusPlus",
+  "preview_plusplus.sqlite",
+);
 
 const PPP_CANDIDATES = [
   "/opt/homebrew/bin/ppp",
   "/usr/local/bin/ppp",
   "/Applications/Preview++.app/Contents/MacOS/ppp",
-  path.join(os.homedir(), "Applications", "Preview++.app", "Contents", "MacOS", "ppp"),
+  path.join(
+    os.homedir(),
+    "Applications",
+    "Preview++.app",
+    "Contents",
+    "MacOS",
+    "ppp",
+  ),
 ];
 
 export function shouldOpenInNewWindow(override?: boolean): boolean {
@@ -104,25 +125,41 @@ export function mapDocumentKindIcon(kind: string): Icon {
   }
 }
 
-function execSqliteJson<T>(dbPath: string, sql: string, readonly: boolean): Promise<T[]> {
+function execSqliteJson<T>(
+  dbPath: string,
+  sql: string,
+  readonly: boolean,
+): Promise<T[]> {
   return new Promise((resolve, reject) => {
-    const args = [...(readonly ? ["-readonly"] : []), "-cmd", ".timeout 150", "-json", dbPath, sql];
-    execFile("/usr/bin/sqlite3", args, { maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
-      if (err) {
-        reject(new Error(stderr?.trim() || err.message));
-        return;
-      }
-      const trimmed = stdout.trim();
-      if (!trimmed) {
-        resolve([]);
-        return;
-      }
-      try {
-        resolve(JSON.parse(trimmed) as T[]);
-      } catch (parseErr) {
-        reject(parseErr);
-      }
-    });
+    const args = [
+      ...(readonly ? ["-readonly"] : []),
+      "-cmd",
+      ".timeout 150",
+      "-json",
+      dbPath,
+      sql,
+    ];
+    execFile(
+      "/usr/bin/sqlite3",
+      args,
+      { maxBuffer: 4 * 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (err) {
+          reject(new Error(stderr?.trim() || err.message));
+          return;
+        }
+        const trimmed = stdout.trim();
+        if (!trimmed) {
+          resolve([]);
+          return;
+        }
+        try {
+          resolve(JSON.parse(trimmed) as T[]);
+        } catch (parseErr) {
+          reject(parseErr);
+        }
+      },
+    );
   });
 }
 
@@ -143,7 +180,9 @@ function createSnapshotDb(): { dir: string; dbPath: string } {
   return { dir, dbPath };
 }
 
-async function withReadableDb<T>(operation: (dbPath: string, readonly: boolean) => Promise<T>): Promise<T> {
+async function withReadableDb<T>(
+  operation: (dbPath: string, readonly: boolean) => Promise<T>,
+): Promise<T> {
   try {
     return await operation(DB_PATH, true);
   } catch (err) {
@@ -174,33 +213,34 @@ export async function loadPreviewState(): Promise<PreviewState> {
     };
   }
 
-  const [workspaces, groups, settings] = await withReadableDb((dbPath, readonly) =>
-    Promise.all([
-      execSqliteJson<PreviewWorkspace>(
-        dbPath,
-        `SELECT w.id, w.name, w.root_path, w.color, w.last_opened_at, w.sort_order,
+  const [workspaces, groups, settings] = await withReadableDb(
+    (dbPath, readonly) =>
+      Promise.all([
+        execSqliteJson<PreviewWorkspace>(
+          dbPath,
+          `SELECT w.id, w.name, w.root_path, w.color, w.last_opened_at, w.sort_order,
                 (SELECT COUNT(*) FROM workspace_tabs t WHERE t.workspace_id = w.id) AS tab_count
          FROM workspaces w
          ORDER BY w.sort_order ASC, w.last_opened_at DESC;`,
-        readonly
-      ),
-      execSqliteJson<PreviewGroup>(
-        dbPath,
-        `SELECT g.id, g.name, g.workspace_id, g.color, g.last_opened_at, g.sort_order,
+          readonly,
+        ),
+        execSqliteJson<PreviewGroup>(
+          dbPath,
+          `SELECT g.id, g.name, g.workspace_id, g.color, g.last_opened_at, g.sort_order,
                 w.name AS workspace_name, w.root_path AS workspace_root_path,
                 (SELECT COUNT(*) FROM group_files gf WHERE gf.group_id = g.id) AS file_count,
                 (SELECT COUNT(*) FROM group_tabs gt WHERE gt.group_id = g.id) AS tab_count
          FROM workspace_groups g
          LEFT JOIN workspaces w ON w.id = g.workspace_id
          ORDER BY g.sort_order ASC, g.last_opened_at DESC;`,
-        readonly
-      ),
-      execSqliteJson<{ key: string; value: string }>(
-        dbPath,
-        `SELECT key, value FROM app_settings WHERE key IN ('last_workspace_id', 'last_group_id');`,
-        readonly
-      ),
-    ])
+          readonly,
+        ),
+        execSqliteJson<{ key: string; value: string }>(
+          dbPath,
+          `SELECT key, value FROM app_settings WHERE key IN ('last_workspace_id', 'last_group_id');`,
+          readonly,
+        ),
+      ]),
   );
 
   const settingsMap = new Map(settings.map((row) => [row.key, row.value]));
@@ -213,15 +253,17 @@ export async function loadPreviewState(): Promise<PreviewState> {
   };
 }
 
-export async function loadWorkspaceTabs(workspaceID: string): Promise<PreviewWorkspaceTab[]> {
+export async function loadWorkspaceTabs(
+  workspaceID: string,
+): Promise<PreviewWorkspaceTab[]> {
   if (!fs.existsSync(DB_PATH)) return [];
   const safeID = workspaceID.replace(/[^A-Fa-f0-9-]/g, "");
   return withReadableDb((dbPath, readonly) =>
     execSqliteJson<PreviewWorkspaceTab>(
       dbPath,
       `SELECT title, file_path, kind FROM workspace_tabs WHERE workspace_id = '${safeID}' ORDER BY order_index ASC;`,
-      readonly
-    )
+      readonly,
+    ),
   );
 }
 
@@ -251,10 +293,17 @@ function runCLI(args: string[]): Promise<void> {
   });
 }
 
-export async function openWorkspaceInPreview(ws: PreviewWorkspace, newWindowOverride?: boolean): Promise<void> {
+export async function openWorkspaceInPreview(
+  ws: PreviewWorkspace,
+  newWindowOverride?: boolean,
+): Promise<void> {
   const newWindow = shouldOpenInNewWindow(newWindowOverride);
   try {
-    const args = ["--workspace-id", ws.id, ...(newWindow ? ["--new-window"] : [])];
+    const args = [
+      "--workspace-id",
+      ws.id,
+      ...(newWindow ? ["--new-window"] : []),
+    ];
     try {
       await runCLI(args);
     } catch {
@@ -276,17 +325,26 @@ export async function openWorkspaceInPreview(ws: PreviewWorkspace, newWindowOver
   }
 }
 
-export async function openGroupInPreview(group: PreviewGroup, newWindowOverride?: boolean): Promise<void> {
+export async function openGroupInPreview(
+  group: PreviewGroup,
+  newWindowOverride?: boolean,
+): Promise<void> {
   const newWindow = shouldOpenInNewWindow(newWindowOverride);
   try {
-    const args = ["--group-id", group.id, ...(newWindow ? ["--new-window"] : [])];
+    const args = [
+      "--group-id",
+      group.id,
+      ...(newWindow ? ["--new-window"] : []),
+    ];
     try {
       await runCLI(args);
     } catch {
       const url = `previewplusplus://open-group?id=${encodeURIComponent(group.id)}${newWindow ? "&newWindow=1" : ""}`;
       await open(url);
     }
-    const label = group.workspace_name ? `${group.workspace_name} >> ${group.name}` : group.name;
+    const label = group.workspace_name
+      ? `${group.workspace_name} >> ${group.name}`
+      : group.name;
     await showToast({
       style: Toast.Style.Success,
       title: `Opened ${label}`,

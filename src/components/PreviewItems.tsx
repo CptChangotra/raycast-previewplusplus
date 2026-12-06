@@ -35,7 +35,11 @@ export function WorkspaceGroupsDetailView({
   const wsColor = mapWorkspaceColor(workspace.color);
 
   return (
-    <List isLoading={isLoading} navigationTitle={workspace.name} searchBarPlaceholder={`Filter ${workspace.name}...`}>
+    <List
+      isLoading={isLoading}
+      navigationTitle={workspace.name}
+      searchBarPlaceholder={`Filter ${workspace.name}...`}
+    >
       <List.Section title="Workspace">
         <List.Item
           key={`open-${workspace.id}`}
@@ -43,30 +47,53 @@ export function WorkspaceGroupsDetailView({
           subtitle={shortenHomePath(workspace.root_path)}
           icon={{ source: Icon.Folder, tintColor: wsColor }}
           accessories={[
-            { text: `${workspace.tab_count} ${workspace.tab_count === 1 ? "tab" : "tabs"}` },
-            ...(state.lastActiveWorkspaceID === workspace.id && !state.lastActiveGroupID
-              ? [{ icon: { source: Icon.CheckCircle, tintColor: Color.Green }, tooltip: "Active" }]
+            {
+              text: `${workspace.tab_count} ${workspace.tab_count === 1 ? "tab" : "tabs"}`,
+            },
+            ...(state.lastActiveWorkspaceID === workspace.id &&
+            !state.lastActiveGroupID
+              ? [
+                  {
+                    icon: { source: Icon.CheckCircle, tintColor: Color.Green },
+                    tooltip: "Active",
+                  },
+                ]
               : []),
           ]}
           actions={
             <ActionPanel>
-              <Action title="Open Workspace" icon={Icon.ArrowRight} onAction={() => openWorkspaceInPreview(workspace)} />
+              <Action
+                title="Open Workspace"
+                icon={Icon.ArrowRight}
+                onAction={() => openWorkspaceInPreview(workspace)}
+              />
               <Action
                 title="Open in New Window"
                 icon={Icon.AppWindow}
                 shortcut={{ modifiers: ["cmd"], key: "return" }}
                 onAction={() => openWorkspaceInPreview(workspace, true)}
               />
-              {workspace.root_path ? <Action.ShowInFinder path={workspace.root_path} /> : null}
+              {workspace.root_path ? (
+                <Action.ShowInFinder path={workspace.root_path} />
+              ) : null}
             </ActionPanel>
           }
         />
       </List.Section>
 
       {wsGroups.length > 0 ? (
-        <List.Section title={`Groups in ${workspace.name}`} subtitle={`${wsGroups.length}`}>
+        <List.Section
+          title={`Groups in ${workspace.name}`}
+          subtitle={`${wsGroups.length}`}
+        >
           {wsGroups.map((group) => (
-            <GroupListItem key={group.id} group={group} state={state} workspaces={state.workspaces} showParentPrefix={false} />
+            <GroupListItem
+              key={group.id}
+              group={group}
+              state={state}
+              workspaces={state.workspaces}
+              showParentPrefix={false}
+            />
           ))}
         </List.Section>
       ) : null}
@@ -87,7 +114,10 @@ export function WorkspaceGroupsDetailView({
                     onAction={() => openWorkspaceInPreview(workspace)}
                   />
                   <Action.ShowInFinder path={tab.file_path} />
-                  <Action.CopyToClipboard title="Copy File Path" content={tab.file_path} />
+                  <Action.CopyToClipboard
+                    title="Copy File Path"
+                    content={tab.file_path}
+                  />
                 </ActionPanel>
               }
             />
@@ -111,17 +141,26 @@ export function WorkspaceListItem({
 }) {
   const wsGroups = groups.filter((g) => g.workspace_id === workspace.id);
   const wsColor = mapWorkspaceColor(workspace.color);
-  const isActive = state.lastActiveWorkspaceID === workspace.id && !state.lastActiveGroupID;
+  const isActive =
+    state.lastActiveWorkspaceID === workspace.id && !state.lastActiveGroupID;
   const accessories: List.Item.Accessory[] = [];
 
   if (wsGroups.length > 0) {
     accessories.push({
-      tag: { value: `${wsGroups.length} ${wsGroups.length === 1 ? "group" : "groups"}`, color: wsColor },
+      tag: {
+        value: `${wsGroups.length} ${wsGroups.length === 1 ? "group" : "groups"}`,
+        color: wsColor,
+      },
     });
   }
-  accessories.push({ text: `${workspace.tab_count} ${workspace.tab_count === 1 ? "tab" : "tabs"}` });
+  accessories.push({
+    text: `${workspace.tab_count} ${workspace.tab_count === 1 ? "tab" : "tabs"}`,
+  });
   if (isActive) {
-    accessories.push({ icon: { source: Icon.CheckCircle, tintColor: Color.Green }, tooltip: "Last Active" });
+    accessories.push({
+      icon: { source: Icon.CheckCircle, tintColor: Color.Green },
+      tooltip: "Last Active",
+    });
   }
 
   return (
@@ -140,7 +179,11 @@ export function WorkspaceListItem({
       actions={
         <ActionPanel>
           <ActionPanel.Section>
-            <Action title="Open Workspace" icon={Icon.ArrowRight} onAction={() => openWorkspaceInPreview(workspace)} />
+            <Action
+              title="Open Workspace"
+              icon={Icon.ArrowRight}
+              onAction={() => openWorkspaceInPreview(workspace)}
+            />
             <Action
               title="Open in New Window"
               icon={Icon.AppWindow}
@@ -148,13 +191,25 @@ export function WorkspaceListItem({
               onAction={() => openWorkspaceInPreview(workspace, true)}
             />
             <Action.Push
-              title={wsGroups.length > 0 ? "Browse Groups & Tabs" : "Inspect Workspace Tabs"}
+              title={
+                wsGroups.length > 0
+                  ? "Browse Groups & Tabs"
+                  : "Inspect Workspace Tabs"
+              }
               icon={Icon.Layers}
-              target={<WorkspaceGroupsDetailView workspace={workspace} groups={groups} state={state} />}
+              target={
+                <WorkspaceGroupsDetailView
+                  workspace={workspace}
+                  groups={groups}
+                  state={state}
+                />
+              }
             />
           </ActionPanel.Section>
           <ActionPanel.Section>
-            {workspace.root_path ? <Action.ShowInFinder path={workspace.root_path} /> : null}
+            {workspace.root_path ? (
+              <Action.ShowInFinder path={workspace.root_path} />
+            ) : null}
             {workspace.root_path ? (
               <Action.CopyToClipboard
                 title="Copy Folder Path"
@@ -162,8 +217,16 @@ export function WorkspaceListItem({
                 shortcut={{ modifiers: ["cmd", "shift"], key: "c" }}
               />
             ) : null}
-            <Action.CopyToClipboard title="Copy Workspace ID" content={workspace.id} />
-            <Action title="Refresh" icon={Icon.ArrowClockwise} shortcut={{ modifiers: ["cmd"], key: "r" }} onAction={onReload} />
+            <Action.CopyToClipboard
+              title="Copy Workspace Id"
+              content={workspace.id}
+            />
+            <Action
+              title="Refresh"
+              icon={Icon.ArrowClockwise}
+              shortcut={{ modifiers: ["cmd"], key: "r" }}
+              onAction={onReload}
+            />
           </ActionPanel.Section>
         </ActionPanel>
       }
@@ -186,10 +249,16 @@ export function GroupListItem({
 }) {
   const groupColor = mapWorkspaceColor(group.color);
   const isActive = state.lastActiveGroupID === group.id;
-  const parentWorkspace = group.workspace_id ? workspaces.find((w) => w.id === group.workspace_id) : undefined;
+  const parentWorkspace = group.workspace_id
+    ? workspaces.find((w) => w.id === group.workspace_id)
+    : undefined;
   const displayTitle =
-    showParentPrefix && group.workspace_name ? `${group.workspace_name} >> ${group.name}` : group.name;
-  const subtitle = group.workspace_name ? shortenHomePath(group.workspace_root_path) : "Independent Group";
+    showParentPrefix && group.workspace_name
+      ? `${group.workspace_name} >> ${group.name}`
+      : group.name;
+  const subtitle = group.workspace_name
+    ? shortenHomePath(group.workspace_root_path)
+    : "Independent Group";
 
   const accessories: List.Item.Accessory[] = [];
   accessories.push({
@@ -198,9 +267,14 @@ export function GroupListItem({
       color: group.workspace_name ? groupColor : Color.Orange,
     },
   });
-  accessories.push({ text: `${group.file_count} ${group.file_count === 1 ? "file" : "files"}` });
+  accessories.push({
+    text: `${group.file_count} ${group.file_count === 1 ? "file" : "files"}`,
+  });
   if (isActive) {
-    accessories.push({ icon: { source: Icon.CheckCircle, tintColor: Color.Green }, tooltip: "Last Active" });
+    accessories.push({
+      icon: { source: Icon.CheckCircle, tintColor: Color.Green },
+      tooltip: "Last Active",
+    });
   }
 
   return (
@@ -209,12 +283,21 @@ export function GroupListItem({
       title={displayTitle}
       subtitle={subtitle}
       icon={{ source: Icon.Layers, tintColor: groupColor }}
-      keywords={[group.name, group.workspace_name ?? "independent", group.color, "group"]}
+      keywords={[
+        group.name,
+        group.workspace_name ?? "independent",
+        group.color,
+        "group",
+      ]}
       accessories={accessories}
       actions={
         <ActionPanel>
           <ActionPanel.Section>
-            <Action title="Open Group" icon={Icon.ArrowRight} onAction={() => openGroupInPreview(group)} />
+            <Action
+              title="Open Group"
+              icon={Icon.ArrowRight}
+              onAction={() => openGroupInPreview(group)}
+            />
             <Action
               title="Open in New Window"
               icon={Icon.AppWindow}
@@ -231,10 +314,17 @@ export function GroupListItem({
             ) : null}
           </ActionPanel.Section>
           <ActionPanel.Section>
-            {group.workspace_root_path ? <Action.ShowInFinder path={group.workspace_root_path} /> : null}
-            <Action.CopyToClipboard title="Copy Group ID" content={group.id} />
+            {group.workspace_root_path ? (
+              <Action.ShowInFinder path={group.workspace_root_path} />
+            ) : null}
+            <Action.CopyToClipboard title="Copy Group Id" content={group.id} />
             {onReload ? (
-              <Action title="Refresh" icon={Icon.ArrowClockwise} shortcut={{ modifiers: ["cmd"], key: "r" }} onAction={onReload} />
+              <Action
+                title="Refresh"
+                icon={Icon.ArrowClockwise}
+                shortcut={{ modifiers: ["cmd"], key: "r" }}
+                onAction={onReload}
+              />
             ) : null}
           </ActionPanel.Section>
         </ActionPanel>
@@ -247,7 +337,11 @@ export function PreviewEmptyState({ dbExists }: { dbExists: boolean }) {
   return (
     <List.EmptyView
       icon={Icon.Desktop}
-      title={dbExists ? "No Matching Workspaces or Groups" : "Preview++ Database Not Found"}
+      title={
+        dbExists
+          ? "No Matching Workspaces or Groups"
+          : "Preview++ Database Not Found"
+      }
       description={
         dbExists
           ? "Create a workspace or group inside Preview++, or broaden your search filter."
@@ -255,7 +349,11 @@ export function PreviewEmptyState({ dbExists }: { dbExists: boolean }) {
       }
       actions={
         <ActionPanel>
-          <Action title="Open Preview++" icon={Icon.AppWindow} onAction={openPreviewApp} />
+          <Action
+            title="Open Preview++"
+            icon={Icon.AppWindow}
+            onAction={openPreviewApp}
+          />
         </ActionPanel>
       }
     />

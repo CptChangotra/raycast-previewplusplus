@@ -450,7 +450,7 @@ function WorkspaceListItem({ workspace, groups, state, onReload }) {
                   shortcut: { modifiers: ["cmd", "shift"], key: "c" },
                 })
               : null,
-            jsx(Action.CopyToClipboard, { title: "Copy Workspace ID", content: workspace.id }),
+            jsx(Action.CopyToClipboard, { title: "Copy Workspace Id", content: workspace.id }),
             onReload
               ? jsx(Action, {
                   title: "Refresh",
@@ -521,7 +521,7 @@ function GroupListItem({ group, state, workspaces, showParentPrefix = true, onRe
         jsxs(ActionPanel.Section, {
           children: [
             group.workspace_root_path ? jsx(Action.ShowInFinder, { path: group.workspace_root_path }) : null,
-            jsx(Action.CopyToClipboard, { title: "Copy Group ID", content: group.id }),
+            jsx(Action.CopyToClipboard, { title: "Copy Group Id", content: group.id }),
             onReload
               ? jsx(Action, {
                   title: "Refresh",

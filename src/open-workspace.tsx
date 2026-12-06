@@ -1,6 +1,9 @@
 import { List, Toast, showToast } from "@raycast/api";
 import { useCallback, useEffect, useState } from "react";
-import { PreviewEmptyState, WorkspaceListItem } from "./components/PreviewItems";
+import {
+  PreviewEmptyState,
+  WorkspaceListItem,
+} from "./components/PreviewItems";
 import { PreviewState, loadPreviewState } from "./lib/previewPlusPlus";
 
 export default function OpenWorkspaceCommand() {
@@ -32,13 +35,25 @@ export default function OpenWorkspaceCommand() {
   }, [reload]);
 
   return (
-    <List isLoading={isLoading} searchBarPlaceholder="Search Preview++ workspaces...">
+    <List
+      isLoading={isLoading}
+      searchBarPlaceholder="Search Preview++ workspaces..."
+    >
       {state.workspaces.length === 0 && !isLoading ? (
         <PreviewEmptyState dbExists={state.dbExists} />
       ) : (
-        <List.Section title="Workspaces" subtitle={`${state.workspaces.length}`}>
+        <List.Section
+          title="Workspaces"
+          subtitle={`${state.workspaces.length}`}
+        >
           {state.workspaces.map((ws) => (
-            <WorkspaceListItem key={ws.id} workspace={ws} groups={state.groups} state={state} onReload={reload} />
+            <WorkspaceListItem
+              key={ws.id}
+              workspace={ws}
+              groups={state.groups}
+              state={state}
+              onReload={reload}
+            />
           ))}
         </List.Section>
       )}
