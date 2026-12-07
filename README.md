@@ -2,20 +2,6 @@
 
 Search and open your **Preview++** workspaces, workspace groups (`Workspace >> Group`), and independent groups.
 
-<p align="center">
-  <img src="metadata/previewplusplus-1.png" alt="Preview++ Commands for Raycast & Tinycast" width="860" />
-</p>
-
-<p align="center">
-  <img src="metadata/ppp_raycast.gif" alt="Preview++ Commands for Raycast & Tinycast" width="860" />
-</p>
-
-
-## Choose Your Branch
-
-- **Raycast**: Use the [`main` branch](https://github.com/CptChangotra/raycast-previewplusplus/tree/main) (or install directly from the Raycast Store).
-- **Tinycast**: Use the [`tinycast` branch](https://github.com/CptChangotra/raycast-previewplusplus/tree/tinycast) for the zero-dependency Tinycast build and installer.
-
 ## Requirements
 
 - **macOS**
