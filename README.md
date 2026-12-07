@@ -4,10 +4,7 @@ Extension for [Tinycast](https://tinycast.app) to search and open your **Preview
 
 ## Requirements
 
-- **macOS**
-- **[Preview++](https://github.com/CptChangotra/PreviewPlusPlus)** (`>= 0.2.1`) installed locally, with `previewplusplus://` URL scheme and `ppp --workspace-id` / `--group-id` CLI support.
-- Reads local Preview++ state from:
-  `~/Library/Application Support/PreviewPlusPlus/preview_plusplus.sqlite`
+- [Preview++](https://github.com/CptChangotra/PreviewPlusPlus)
 
 ## Commands
 
